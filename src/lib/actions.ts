@@ -112,6 +112,32 @@ export type CreateJourneyState = {
   error?: string;
 };
 
+export async function handleCreateJourney(
+  prevState: CreateJourneyState,
+  formData: FormData
+): Promise<CreateJourneyState> {
+  try {
+    // Extract form data
+    const destination = formData.get('destination') as string;
+    const description = formData.get('description') as string;
+    const startDate = formData.get('startDate') as string;
+    const endDate = formData.get('endDate') as string;
+
+    if (!destination || !description || !startDate || !endDate) {
+      return { error: 'All required fields must be filled out.' };
+    }
+
+    // Since this needs to work with localStorage, we'll signal success
+    // and let the client handle the actual data storage
+    return { 
+      success: true,
+      message: 'Journey created successfully!'
+    };
+  } catch (e: any) {
+    console.error('Create journey failed:', e);
+    return { error: e.message || 'Failed to create journey.' };
+  }
+}
 
 // Helper function to read file as Data URL
 async function readFileAsDataURL(file: File): Promise<string> {
