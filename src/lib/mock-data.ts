@@ -269,41 +269,41 @@ export async function getUsers(): Promise<User[]> {
     return getFromStorage('users', INITIAL_USERS);
 }
 
+export async function getRegisteredUsers(): Promise<User[]> {
+    // Only return users that were actually registered, not the initial fake users
+    const storedUsers = getFromStorage('registeredUserProfiles', []);
+    return storedUsers;
+}
+
 export async function getUserById(id: number): Promise<User | undefined> {
     const users = await getUsers();
     return users.find((user) => user.id === id);
 }
 
-export async function getCurrentUser(): Promise<User> {
+export async function getCurrentUser(): Promise<User | null> {
   if (typeof window === 'undefined') {
     // This is a server-side call. We can't know the current user.
-    // Return a default or throw an error. Throwing is better to catch bugs.
-    throw new Error("Attempted to call getCurrentUser() from the server but it's a client-only function.");
+    return null;
   }
   try {
     const storedUser = sessionStorage.getItem('currentUser');
     if (storedUser) {
       const { id } = JSON.parse(storedUser);
-      const allUsers = await getUsers();
-      const user = allUsers.find(u => u.id === id);
+      const registeredUsers = await getRegisteredUsers();
+      const user = registeredUsers.find(u => u.id === id);
       if (user) return user;
     }
   } catch (error) {
     console.error("Could not access sessionStorage:", error);
   }
 
-  // Fallback if no user is in session. This should ideally not happen in an authenticated context.
-  const users = await getUsers();
-  if (users.length > 0) {
-    return users[0];
-  }
-  
-  throw new Error("No users found and no user in session. Please log in.");
+  // No authenticated user found
+  return null;
 }
 
 
 export async function updateUser(userId: number, data: Partial<Omit<User, 'id' | 'email'>>): Promise<User> {
-    const users = await getUsers();
+    const users = await getRegisteredUsers();
     const userIndex = users.findIndex(u => u.id === userId);
     if (userIndex === -1) {
         throw new Error('User not found');
@@ -311,7 +311,7 @@ export async function updateUser(userId: number, data: Partial<Omit<User, 'id' |
     const updatedUser = { ...users[userIndex], ...data };
     users[userIndex] = updatedUser;
 
-    setInStorage('users', users);
+    setInStorage('registeredUserProfiles', users);
     return updatedUser;
 };
 

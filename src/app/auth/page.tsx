@@ -40,14 +40,13 @@ export default function AuthPage() {
   const [registeredUsers, setRegisteredUsers] = useState<MockUserStore[]>([]);
 
   useEffect(() => {
-    // Initialize users from localStorage or with a default user.
+    // Initialize users from localStorage - no default user needed
     const storedUsers = localStorage.getItem('registeredUsers');
     if (storedUsers) {
       setRegisteredUsers(JSON.parse(storedUsers));
     } else {
-      const defaultUser: MockUserStore = { id: 1, email: 'yourhandle@example.com', password: 'password' };
-      setRegisteredUsers([defaultUser]);
-      localStorage.setItem('registeredUsers', JSON.stringify([defaultUser]));
+      setRegisteredUsers([]);
+      localStorage.setItem('registeredUsers', JSON.stringify([]));
     }
   }, []);
 
@@ -104,8 +103,8 @@ export default function AuthPage() {
     setRegisteredUsers(updatedUsers);
     localStorage.setItem('registeredUsers', JSON.stringify(updatedUsers));
     
-    // Also add to the main user list in mock-data.
-    const mainUserList: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+    // Add to the registered users profile list
+    const registeredUserProfiles: User[] = JSON.parse(localStorage.getItem('registeredUserProfiles') || '[]');
     const newUserProfile: User = {
         id: newUserId,
         name: signupName,
@@ -114,7 +113,8 @@ export default function AuthPage() {
         avatarUrl: `https://picsum.photos/seed/${newUserId}/100/100`,
         bio: 'Welcome to WanderLens! Click "Edit Profile" to tell us about yourself.',
     };
-    localStorage.setItem('users', JSON.stringify([...mainUserList, newUserProfile]));
+    const updatedProfiles = [...registeredUserProfiles, newUserProfile];
+    localStorage.setItem('registeredUserProfiles', JSON.stringify(updatedProfiles));
 
 
     toast({
