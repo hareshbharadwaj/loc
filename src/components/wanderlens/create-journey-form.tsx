@@ -143,15 +143,36 @@ export function CreateJourneyForm() {
   };
   
   useEffect(() => {
-    if (state.success) {
+    if (state.success && state.journeyData) {
+      // Store the journey data in localStorage
+      try {
+        const journeyData = JSON.parse(state.journeyData);
+        const existingJourneys = JSON.parse(localStorage.getItem('userJourneys') || '[]');
+        existingJourneys.push(journeyData);
+        localStorage.setItem('userJourneys', JSON.stringify(existingJourneys));
+        
+        toast({
+          title: "Journey Created!",
+          description: "Your new travel journey has been successfully saved.",
+        });
+        formRef.current?.reset();
+        setStartDate(undefined);
+        setEndDate(undefined);
+        setDailyActivities([]);
+      } catch (error) {
+        console.error('Error storing journey data:', error);
+        toast({
+          title: "Error",
+          description: "Failed to save journey data.",
+          variant: "destructive",
+        });
+      }
+    } else if (state.error) {
       toast({
-        title: "Journey Created!",
-        description: "Your new travel journey has been successfully saved.",
+        title: "Error Creating Journey",
+        description: state.error,
+        variant: "destructive",
       });
-      formRef.current?.reset();
-      setStartDate(undefined);
-      setEndDate(undefined);
-      setDailyActivities([]);
     }
   }, [state, toast]);
 
@@ -168,21 +189,21 @@ export function CreateJourneyForm() {
             <form action={dispatch} ref={formRef} className="space-y-6">
                 <input 
                     type="hidden" 
-                    name="daily-activities-data" 
+                    name="dailyActivities" 
                     value={JSON.stringify(dailyActivities.map(day => ({
                         ...day,
                         date: day.date.toISOString(),
                         places: day.places.filter(p => p.name.trim() !== ''),
                     })))} 
                 />
-                 <input type="hidden" name="start-date" value={startDate?.toISOString() ?? ''} />
-                 <input type="hidden" name="end-date" value={endDate?.toISOString() ?? ''} />
-                 {currentUser && <input type="hidden" name="userId" value={currentUser.id} />}
+                 <input type="hidden" name="startDate" value={startDate?.toISOString() ?? ''} />
+                 <input type="hidden" name="endDate" value={endDate?.toISOString() ?? ''} />
+                 {currentUser && <input type="hidden" name="authorId" value={currentUser.id} />}
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <div className="space-y-2">
-                        <Label htmlFor="place-visited">Place Visited</Label>
-                        <Input id="place-visited" name="place-visited" placeholder="e.g., Paris, France" required />
+                        <Label htmlFor="destination">Place Visited</Label>
+                        <Input id="destination" name="destination" placeholder="e.g., Paris, France" />
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="start-date">Start Date</Label>

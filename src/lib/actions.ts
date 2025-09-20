@@ -110,6 +110,7 @@ export type CreateJourneyState = {
   message?: string;
   success?: boolean;
   error?: string;
+  journeyData?: string;
 };
 
 export async function handleCreateJourney(
@@ -117,21 +118,40 @@ export async function handleCreateJourney(
   formData: FormData
 ): Promise<CreateJourneyState> {
   try {
-    // Extract form data
-    const destination = formData.get('destination') as string;
-    const description = formData.get('description') as string;
-    const startDate = formData.get('startDate') as string;
-    const endDate = formData.get('endDate') as string;
+    // Extract form data - all fields are now optional
+    const destination = formData.get('destination') as string || '';
+    const description = formData.get('description') as string || '';
+    const startDate = formData.get('startDate') as string || '';
+    const endDate = formData.get('endDate') as string || '';
+    const transportType = formData.get('transportType') as string || '';
+    const transportCost = formData.get('transportCost') as string || '';
+    const transportCurrency = formData.get('transportCurrency') as string || 'USD';
+    const hotelCost = formData.get('hotel-cost') as string || '';
+    const hotelReview = formData.get('hotel-review') as string || '';
+    const dailyActivitiesData = formData.get('dailyActivities') as string || '[]';
 
-    if (!destination || !description || !startDate || !endDate) {
-      return { error: 'All required fields must be filled out.' };
-    }
+    // Create journey record
+    const journeyData = {
+      id: Date.now().toString(),
+      destination,
+      description,
+      startDate,
+      endDate,
+      transportType,
+      transportCost: transportCost ? parseFloat(transportCost) : 0,
+      transportCurrency,
+      hotelCost: hotelCost ? parseFloat(hotelCost) : 0,
+      hotelReview,
+      dailyActivities: JSON.parse(dailyActivitiesData),
+      createdAt: new Date().toISOString(),
+      authorId: formData.get('authorId') as string || '',
+    };
 
-    // Since this needs to work with localStorage, we'll signal success
-    // and let the client handle the actual data storage
+    // Return journey data so client can store it
     return { 
       success: true,
-      message: 'Journey created successfully!'
+      message: 'Journey created successfully!',
+      journeyData: JSON.stringify(journeyData)
     };
   } catch (e: any) {
     console.error('Create journey failed:', e);
