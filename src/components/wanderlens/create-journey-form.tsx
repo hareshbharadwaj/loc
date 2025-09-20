@@ -143,13 +143,21 @@ export function CreateJourneyForm() {
   };
   
   useEffect(() => {
-    if (state.success && state.journeyData) {
-      // Store the journey data in localStorage
+    if (state.success && state.journeyData && currentUser) {
+      // Store the journey data in localStorage for authenticated users only
       try {
         const journeyData = JSON.parse(state.journeyData);
-        const existingJourneys = JSON.parse(localStorage.getItem('userJourneys') || '[]');
+        
+        // Store journeys by user ID to keep them organized
+        const userJourneysKey = `userJourneys_${currentUser.id}`;
+        const existingJourneys = JSON.parse(localStorage.getItem(userJourneysKey) || '[]');
         existingJourneys.push(journeyData);
-        localStorage.setItem('userJourneys', JSON.stringify(existingJourneys));
+        localStorage.setItem(userJourneysKey, JSON.stringify(existingJourneys));
+        
+        // Also store in a global journeys list for discovery/sharing
+        const allJourneys = JSON.parse(localStorage.getItem('allJourneys') || '[]');
+        allJourneys.push(journeyData);
+        localStorage.setItem('allJourneys', JSON.stringify(allJourneys));
         
         toast({
           title: "Journey Created!",
@@ -173,8 +181,14 @@ export function CreateJourneyForm() {
         description: state.error,
         variant: "destructive",
       });
+    } else if (state.success && !currentUser) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to create journeys.",
+        variant: "destructive",
+      });
     }
-  }, [state, toast]);
+  }, [state, toast, currentUser]);
 
 
   return (

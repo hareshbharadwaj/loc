@@ -266,7 +266,8 @@ function setInStorage<T>(key: string, data: T) {
 
 // Public Data Accessors
 export async function getUsers(): Promise<User[]> {
-    return getFromStorage('users', INITIAL_USERS);
+    // Only return registered users, not fake initial users
+    return await getRegisteredUsers();
 }
 
 export async function getRegisteredUsers(): Promise<User[]> {
@@ -276,7 +277,7 @@ export async function getRegisteredUsers(): Promise<User[]> {
 }
 
 export async function getUserById(id: number): Promise<User | undefined> {
-    const users = await getUsers();
+    const users = await getRegisteredUsers();
     return users.find((user) => user.id === id);
 }
 
@@ -316,13 +317,16 @@ export async function updateUser(userId: number, data: Partial<Omit<User, 'id' |
 };
 
 export async function getPhotos(): Promise<Photo[]> {
-    return getFromStorage('photos', INITIAL_PHOTOS);
+    // Only return photos from registered users, not fake initial photos
+    const registeredUserPhotos = getFromStorage('registeredUserPhotos', []);
+    return registeredUserPhotos;
 }
 
 export async function getPhotosByUserId(userId: number): Promise<Photo[]> {
     const photos = await getPhotos();
     return photos.filter((photo) => photo.userId === userId);
 }
+
 
 export async function getUserPlaces(): Promise<UserPlace[]> {
     return getFromStorage('user_places', INITIAL_PLACES);
@@ -338,7 +342,7 @@ export async function addPhoto(photoData: Omit<Photo, 'id' | 'likes' | 'comments
         ...photoData,
     };
     const updatedPhotos = [newPhoto, ...photos];
-    setInStorage('photos', updatedPhotos);
+    setInStorage('registeredUserPhotos', updatedPhotos);
     return newPhoto;
 };
 
@@ -355,7 +359,7 @@ export async function deletePhoto(photoId: number, userId: number): Promise<void
   }
 
   const updatedPhotos = photos.filter(p => p.id !== photoId);
-  setInStorage('photos', updatedPhotos);
+  setInStorage('registeredUserPhotos', updatedPhotos);
 };
 
 export async function addUserPlace(place: Omit<UserPlace, 'id'>): Promise<UserPlace> {
