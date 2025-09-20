@@ -32,8 +32,6 @@ const nextConfig: NextConfig = {
       bodySizeLimit: '4.5mb',
     },
   },
-  // Allow dev origins for Replit proxy
-  allowedDevOrigins: ['*'],
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.resolve.fallback = {
