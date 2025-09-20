@@ -116,14 +116,67 @@ export default function Home() {
 
   if (!currentUser) {
      return (
-      <div className="container mx-auto px-4 py-8 flex items-center justify-center min-h-[50vh]">
-        <div className="text-center">
-            <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
-            <h2 className="text-2xl font-semibold">Loading User Profile...</h2>
-            <p className="text-muted-foreground mt-2">
-                If you are not redirected, please <Link href="/auth" className="text-primary underline">log in</Link>.
-            </p>
-        </div>
+      <div className="container mx-auto px-4 py-8">
+        <section className="text-center mb-16">
+          <h1 className="font-headline text-5xl md:text-7xl font-bold tracking-tight text-primary mb-4">
+            Capture Your Journey.
+          </h1>
+          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
+            WanderLens is your personal canvas to paint your travel stories. Share moments, discover hidden gems, and inspire others to explore the world.
+          </p>
+          <div className="mt-8 flex justify-center gap-4">
+            <Button size="lg" asChild>
+              <Link href="/auth">
+                Login to Get Started <ArrowRight />
+              </Link>
+            </Button>
+            <Button size="lg" variant="outline" asChild>
+              <Link href="/discover">
+                Browse Photos
+              </Link>
+            </Button>
+          </div>
+        </section>
+
+        <section className="mb-16">
+          <h2 className="font-headline text-4xl font-semibold tracking-tight mb-8 text-center">
+            AI-Powered Tools
+          </h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {featureCards.map((feature) => (
+              <Link key={feature.href} href={feature.href} className="block group">
+                <Card className="h-full flex flex-col transition-transform duration-300 ease-in-out group-hover:scale-105 group-hover:shadow-xl">
+                  <CardHeader className="items-center text-center">
+                    <div className="p-3 bg-primary/10 rounded-full mb-2">
+                      <feature.icon className="h-8 w-8 text-primary" />
+                    </div>
+                    <CardTitle className="font-headline text-2xl">{feature.title}</CardTitle>
+                    <CardDescription>{feature.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex-grow flex items-end justify-center">
+                    <Button variant="ghost" className="w-full">
+                      {feature.cta} <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="text-center">
+          <h2 className="font-headline text-4xl font-semibold tracking-tight mb-4">
+            Ready to Start Your Adventure?
+          </h2>
+          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+            Join our community of travelers and start sharing your amazing journey with the world.
+          </p>
+          <Button size="lg" asChild>
+            <Link href="/auth">
+              Create Account or Login <ArrowRight />
+            </Link>
+          </Button>
+        </section>
       </div>
      )
   }
