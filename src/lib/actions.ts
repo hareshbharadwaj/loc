@@ -135,7 +135,44 @@ export type UpdateProfileState = {
   success?: boolean;
 };
 
-// This function has been moved to client-side - see client components
+export async function handleUpdateProfile(
+  prevState: UpdateProfileState,
+  formData: FormData
+): Promise<UpdateProfileState> {
+  const userId = parseInt(formData.get('userId') as string);
+  const name = formData.get('name') as string;
+  const handle = formData.get('handle') as string;
+  const bio = formData.get('bio') as string;
+  const avatarDataUri = formData.get('avatarDataUri') as string;
+
+  if (!name || !handle) {
+    return { error: 'Name and handle are required.' };
+  }
+
+  try {
+    // Since this is a server action but we need to work with localStorage,
+    // we'll need to handle this differently. For now, return success
+    // and let the client handle the actual update
+    const updateData: Partial<User> = {
+      name,
+      handle,
+      bio,
+    };
+
+    if (avatarDataUri) {
+      updateData.avatarUrl = avatarDataUri;
+    }
+
+    // Signal that the update should be handled client-side
+    return { 
+      success: true,
+      ...updateData as any // Pass the data back to the client
+    };
+  } catch (e: any) {
+    console.error('Profile update failed:', e);
+    return { error: e.message || 'Failed to update profile.' };
+  }
+}
 
 
 // This function has been moved to client-side - see client components

@@ -1,8 +1,7 @@
 
 'use client';
 
-import React, { useEffect, useActionState, useRef, useState } from 'react';
-import { useFormStatus } from 'react-dom';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,19 +17,18 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { handleUpdateProfile, UpdateProfileState } from '@/lib/actions';
 import { Loader2, Save, Camera } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { useRouter } from 'next/navigation';
+import { updateUser } from '@/lib/mock-data';
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
+function SubmitButton({ loading }: { loading: boolean }) {
   return (
-    <Button type="submit" disabled={pending}>
-      {pending ? (
+    <Button type="submit" disabled={loading}>
+      {loading ? (
         <Loader2 className="animate-spin mr-2" />
       ) : (
         <Save className="mr-2" />
@@ -48,8 +46,8 @@ export function EditProfileDialog({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = React.useState(false);
-  const initialState: UpdateProfileState = {};
-  const [state, dispatch] = useActionState(handleUpdateProfile, initialState);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -66,8 +64,35 @@ export function EditProfileDialog({
     }
   };
 
-  useEffect(() => {
-    if (state.success) {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    const formData = new FormData(e.currentTarget);
+    const name = formData.get('name') as string;
+    const handle = formData.get('handle') as string;
+    const bio = formData.get('bio') as string;
+
+    if (!name || !handle) {
+      setError('Name and handle are required.');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const updateData: Partial<User> = {
+        name,
+        handle,
+        bio,
+      };
+
+      if (avatarPreview) {
+        updateData.avatarUrl = avatarPreview;
+      }
+
+      await updateUser(user.id, updateData);
+      
       setOpen(false);
       toast({
         title: 'Profile Updated',
@@ -75,12 +100,20 @@ export function EditProfileDialog({
       });
       // Force a reload of the page to reflect header changes
       router.refresh();
+    } catch (e: any) {
+      setError(e.message || 'Failed to update profile.');
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useEffect(() => {
     // Reset preview when dialog opens
     if (!open) {
       setAvatarPreview(null);
+      setError(null);
     }
-  }, [state, toast, open, router]);
+  }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -92,9 +125,7 @@ export function EditProfileDialog({
             Make changes to your profile here. Click save when you're done.
           </DialogDescription>
         </DialogHeader>
-        <form ref={formRef} action={dispatch} className="space-y-4 py-4">
-          <input type="hidden" name="avatarDataUri" value={avatarPreview || ''} />
-          <input type="hidden" name="userId" value={user.id} />
+        <form ref={formRef} onSubmit={handleSubmit} className="space-y-4 py-4">
 
           <div className="space-y-2 flex flex-col items-center">
             <Label htmlFor="avatar-upload" className="cursor-pointer">
@@ -139,10 +170,10 @@ export function EditProfileDialog({
               placeholder="Tell us a little about yourself..."
             />
           </div>
-          {state?.error && (
+          {error && (
             <Alert variant="destructive">
               <AlertTitle>Update Failed</AlertTitle>
-              <AlertDescription>{state.error}</AlertDescription>
+              <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
           <DialogFooter>
@@ -151,7 +182,7 @@ export function EditProfileDialog({
                 Cancel
               </Button>
             </DialogClose>
-            <SubmitButton />
+            <SubmitButton loading={loading} />
           </DialogFooter>
         </form>
       </DialogContent>
